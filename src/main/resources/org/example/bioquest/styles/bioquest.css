@@ -413,12 +413,97 @@
 }
 
 .encyclopedia-card {
-    -fx-background-color: rgba(24, 42, 34, 0.94);
-    -fx-background-radius: 12;
-    -fx-border-color: rgba(217, 164, 65, 0.55);
-    -fx-border-width: 1.5;
-    -fx-border-radius: 12;
-    -fx-padding: 12;
+    -fx-background-color: linear-gradient(to bottom, #213a2f, #14241d);
+    -fx-background-radius: 14;
+    -fx-border-color: #d9a441;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 14;
+    -fx-padding: 11;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.52), 10, 0.22, 0, 4);
+}
+
+.encyclopedia-card:hover {
+    -fx-background-color: linear-gradient(to bottom, #2a4a3c, #192e25);
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+    -fx-effect: dropshadow(gaussian, rgba(255, 214, 92, 0.45), 14, 0.3, 0, 4);
+}
+
+.encyclopedia-card-locked {
+    -fx-background-color: linear-gradient(to bottom, #16211d, #0e1613);
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(154, 179, 166, 0.30);
+    -fx-border-width: 2;
+    -fx-border-style: dashed;
+    -fx-border-radius: 14;
+    -fx-padding: 11;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 6, 0.15, 0, 2);
+}
+
+.card-art-frame {
+    -fx-background-color: radial-gradient(center 50% 55%, radius 72%, rgba(126, 217, 164, 0.24), rgba(8, 16, 13, 0.65));
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 226, 138, 0.35);
+    -fx-border-radius: 10;
+    -fx-border-width: 1.2;
+}
+
+.card-art-frame-locked {
+    -fx-background-color: radial-gradient(center 50% 55%, radius 70%, rgba(70, 92, 82, 0.22), rgba(6, 11, 9, 0.80));
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.08);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.card-section-box {
+    -fx-background-color: rgba(10, 20, 16, 0.62);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(217, 164, 65, 0.28);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-padding: 10 13 10 13;
+}
+
+.card-section-label {
+    -fx-text-fill: #ffd45c;
+    -fx-font-size: 11.5px;
+    -fx-font-weight: bold;
+}
+
+.card-section-body {
+    -fx-text-fill: #e3f2ea;
+    -fx-font-size: 13px;
+}
+
+.card-source-box {
+    -fx-background-color: rgba(34, 197, 94, 0.12);
+    -fx-background-radius: 9;
+    -fx-border-color: rgba(134, 239, 172, 0.38);
+    -fx-border-width: 1;
+    -fx-border-radius: 9;
+    -fx-padding: 8 12 8 12;
+}
+
+.unlock-badge {
+    -fx-background-color: linear-gradient(to right, #f59e0b, #fbbf24);
+    -fx-text-fill: #1f1404;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10 3 10;
+    -fx-background-radius: 10;
+}
+
+.collection-progress .track {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 7;
+}
+
+.collection-progress .bar {
+    -fx-background-color: linear-gradient(to right, #f59e0b, #4ade80);
+    -fx-background-radius: 7;
+    -fx-background-insets: 0;
 }
 
 .filter-pill {

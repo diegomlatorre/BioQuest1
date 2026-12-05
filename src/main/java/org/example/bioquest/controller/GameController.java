@@ -37,6 +37,8 @@ import modelo.NivelAmenaza;
 import org.example.bioquest.BioQuestApp;
 import org.example.bioquest.util.AudioManager;
 import org.example.bioquest.util.ColombiaMapData;
+import org.example.bioquest.util.EnciclopediaFauna;
+import org.example.bioquest.util.ProgresoColeccion;
 import org.example.bioquest.util.SpriteAnimator;
 
 import java.util.ArrayList;
@@ -63,6 +65,7 @@ public class GameController {
     @FXML private Label bonusLabel;
     @FXML private ProgressBar bonusBar;
     @FXML private Label scoreLabel;
+    @FXML private Label cardsCountLabel;
     @FXML private Button muteButton;
 
     // Mapa central
@@ -82,7 +85,9 @@ public class GameController {
     @FXML private HBox feedbackBanner;
     @FXML private Label feedbackTitleLabel;
     @FXML private Label feedbackPointsLabel;
+    @FXML private Label feedbackUnlockLabel;
     @FXML private Label feedbackMessageLabel;
+    @FXML private Label feedbackSourceLabel;
     @FXML private Button feedbackContinueButton;
 
     // Panel derecho
@@ -152,6 +157,11 @@ public class GameController {
         AudioManager audio = AudioManager.getInstance();
         muteButton.textProperty().bind(
                 Bindings.when(audio.mutedProperty()).then("🔇").otherwise("🔊"));
+
+        ProgresoColeccion coleccion = ProgresoColeccion.getInstance();
+        cardsCountLabel.textProperty().bind(
+                Bindings.format("🃏 %d/%d", coleccion.cantidadDesbloqueadasProperty(),
+                        gestor.getCatalogo().getAnimales().size()));
 
         startLevelVisuals(1);
         loadCurrentAnimal();
@@ -656,9 +666,14 @@ public class GameController {
             placeConfirmedAnimalOnMap(respondido);
             animatePop(scoreLabel);
 
+            boolean nuevaCarta = ProgresoColeccion.getInstance().desbloquear(respondido);
+            if (nuevaCarta) {
+                animatePop(cardsCountLabel);
+            }
+
             awaitingContinue = true;
             verifyButton.setDisable(true);
-            showFeedbackBanner(true, res);
+            showFeedbackBanner(true, res, respondido, nuevaCarta);
         } else {
             animateShake(heartsBox);
             animateShake(animalCard);
@@ -678,13 +693,13 @@ public class GameController {
                 updateSelectionSummary();
                 updateVerifyButtonState();
 
-                showFeedbackBanner(false, res);
+                showFeedbackBanner(false, res, respondido, false);
                 questionTimer.play();
             }
         }
     }
 
-    private void showFeedbackBanner(boolean ok, ResultadoValidacion res) {
+    private void showFeedbackBanner(boolean ok, ResultadoValidacion res, Animal animal, boolean nuevaCarta) {
         cancelErrorAutoHide();
         feedbackBanner.getStyleClass().removeAll("feedback-banner-ok", "feedback-banner-err");
         feedbackBanner.getStyleClass().add(ok ? "feedback-banner-ok" : "feedback-banner-err");
@@ -693,10 +708,25 @@ public class GameController {
 
         if (ok) {
             feedbackBanner.setOnMouseClicked(null);
-            feedbackTitleLabel.setText("✨ ¡Excelente!");
+            EnciclopediaFauna.FichaFauna ficha = EnciclopediaFauna.getFicha(animal);
+            String sci = (ficha != null) ? " (" + ficha.nombreCientifico() + ")" : "";
+            feedbackTitleLabel.setText("✨ ¡Excelente! " + animal.getNombre() + sci);
             feedbackPointsLabel.setText("+" + res.getPuntosObtenidos() + " pts");
             feedbackPointsLabel.setVisible(true);
             feedbackPointsLabel.setManaged(true);
+
+            feedbackUnlockLabel.setVisible(nuevaCarta);
+            feedbackUnlockLabel.setManaged(nuevaCarta);
+
+            feedbackMessageLabel.setText(ficha != null ? ficha.descripcionAmpliada() : res.getMensaje());
+            if (ficha != null) {
+                feedbackSourceLabel.setText("Fuente: " + ficha.fuente());
+                feedbackSourceLabel.setVisible(true);
+                feedbackSourceLabel.setManaged(true);
+            } else {
+                feedbackSourceLabel.setVisible(false);
+                feedbackSourceLabel.setManaged(false);
+            }
 
             if (res.isJuegoCompletado()) {
                 feedbackContinueButton.setText("🏆 Ver resultados →");
@@ -709,6 +739,11 @@ public class GameController {
             feedbackTitleLabel.setText("💔 ¡Casi! Intenta de nuevo");
             feedbackPointsLabel.setVisible(false);
             feedbackPointsLabel.setManaged(false);
+            feedbackUnlockLabel.setVisible(false);
+            feedbackUnlockLabel.setManaged(false);
+            feedbackSourceLabel.setVisible(false);
+            feedbackSourceLabel.setManaged(false);
+            feedbackMessageLabel.setText(res.getMensaje());
             feedbackContinueButton.setText("✕ Intentar de nuevo");
             feedbackBanner.setOnMouseClicked(e -> hideFeedbackBanner());
 
@@ -717,7 +752,6 @@ public class GameController {
             errorAutoHide.play();
         }
 
-        feedbackMessageLabel.setText(res.getMensaje());
         feedbackBanner.setVisible(true);
         feedbackBanner.setManaged(true);
     }

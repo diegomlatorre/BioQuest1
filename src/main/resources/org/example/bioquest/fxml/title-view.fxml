@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.HBox?>
@@ -48,8 +49,8 @@
         <HBox alignment="CENTER" spacing="14">
             <Button styleClass="pixel-btn-gold" text="❓  Cómo jugar"
                     prefWidth="195" onAction="#onHowToPlayClicked"/>
-            <Button styleClass="pixel-btn-secondary" text="📖  Guía de Fauna (25)"
-                    prefWidth="215" onAction="#onBestiaryClicked"/>
+            <Button fx:id="bestiaryButton" styleClass="pixel-btn-secondary" text="🃏  Guía de Fauna (0/25)"
+                    prefWidth="245" onAction="#onBestiaryClicked"/>
         </HBox>
     </VBox>
 
@@ -64,7 +65,7 @@
         <VBox styleClass="modal-card" maxWidth="650" maxHeight="560" spacing="14" alignment="CENTER_LEFT">
             <Label styleClass="modal-title" text="¿Cómo se juega BioQuest?"/>
             <Label wrapText="true" styleClass="modal-subtitle"
-                   text="Explora las 5 regiones naturales de Colombia y protege su biodiversidad a lo largo de 5 niveles (25 especies en total):"/>
+                   text="Explora las 5 regiones naturales de Colombia y colecciona las 25 cartas de fauna a lo largo de 5 niveles:"/>
 
             <VBox spacing="9" style="-fx-background-color: rgba(0,0,0,0.28); -fx-background-radius: 12; -fx-padding: 14;">
                 <Label wrapText="true" style="-fx-text-fill: #f6eed8; -fx-font-size: 14px;"
@@ -73,6 +74,8 @@
                        text="🛡️  Nivel 4 · Lista Roja UICN: Clasifica cada especie según su categoría de amenaza (de Preocupación menor a En peligro crítico)."/>
                 <Label wrapText="true" style="-fx-text-fill: #f6eed8; -fx-font-size: 14px;"
                        text="⚡  Nivel 5 · Tormenta Final: ¡Reto maestro! Debes elegir simultáneamente el HÁBITAT en el mapa y el NIVEL DE AMENAZA UICN."/>
+                <Label wrapText="true" style="-fx-text-fill: #93f5be; -fx-font-size: 14px;"
+                       text="🃏  Cartas Coleccionables: Cada vez que aciertas una especie, desbloqueas su carta científica con información verificada en la Guía de Fauna."/>
                 <Label wrapText="true" style="-fx-text-fill: #ff8e99; -fx-font-size: 14px;"
                        text="❤️  3 Corazones: Cada error resta una vida. Si pierdes las 3, termina la partida."/>
                 <Label wrapText="true" style="-fx-text-fill: #ffd45c; -fx-font-size: 14px;"
@@ -86,25 +89,110 @@
         </VBox>
     </StackPane>
 
-    <!-- Modal: Guía de Fauna (Enciclopedia interactiva) -->
+    <!-- Modal: Álbum de Cartas Coleccionables (Guía de Fauna) -->
     <StackPane fx:id="bestiaryOverlay" styleClass="modal-overlay" visible="false" managed="false">
-        <VBox styleClass="modal-card" maxWidth="980" maxHeight="650" spacing="12">
-            <HBox alignment="CENTER_LEFT" spacing="12">
-                <VBox spacing="2" HBox.hgrow="ALWAYS">
-                    <Label styleClass="modal-title" text="📖 Guía de Fauna de Colombia"/>
+        <VBox styleClass="modal-card" maxWidth="1040" maxHeight="680" spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="14">
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="modal-title" text="🃏 Álbum de Fauna Colombiana"/>
+                        <Label fx:id="collectionCountBadge" styleClass="unlock-badge" text="0 / 25 desbloqueadas"/>
+                    </HBox>
                     <Label styleClass="modal-subtitle"
-                           text="Estudia las 25 especies del juego, su región natural y su categoría en la Lista Roja UICN."/>
+                           text="Acierta cada animal durante el juego para desbloquear su carta coleccionable y consultar su ficha científica."/>
                 </VBox>
-                <Button styleClass="pixel-btn-secondary" text="✕ Cerrar" onAction="#onCloseModals"/>
+
+                <VBox alignment="CENTER_RIGHT" spacing="5">
+                    <ProgressBar fx:id="collectionProgressBar" prefWidth="170" prefHeight="10" progress="0.0"
+                                 styleClass="collection-progress"/>
+                    <HBox spacing="8" alignment="CENTER_RIGHT">
+                        <Button styleClass="icon-pill-btn" text="↺ Reiniciar" onAction="#onResetCollection"/>
+                        <Button styleClass="pixel-btn-secondary" text="✕ Cerrar" onAction="#onCloseModals"/>
+                    </HBox>
+                </VBox>
             </HBox>
 
-            <HBox fx:id="bestiaryFilterBar" spacing="8" alignment="CENTER_LEFT"/>
+            <HBox fx:id="bestiaryFilterBar" spacing="7" alignment="CENTER_LEFT"/>
 
             <ScrollPane fitToWidth="true" styleClass="bio-scroll" VBox.vgrow="ALWAYS">
-                <TilePane fx:id="bestiaryGrid" hgap="12" vgap="12" prefColumns="3" alignment="TOP_CENTER">
-                    <padding><Insets top="6" bottom="10" left="4" right="8"/></padding>
+                <TilePane fx:id="bestiaryGrid" hgap="14" vgap="14" prefColumns="4" alignment="TOP_CENTER">
+                    <padding><Insets top="8" bottom="14" left="4" right="8"/></padding>
                 </TilePane>
             </ScrollPane>
+        </VBox>
+    </StackPane>
+
+    <!-- Modal: Detalle de Carta Coleccionable Desbloqueada -->
+    <StackPane fx:id="cardDetailOverlay" styleClass="modal-overlay" visible="false" managed="false">
+        <VBox fx:id="cardDetailCard" styleClass="modal-card" maxWidth="820" maxHeight="660" spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="detailNumberLabel"
+                       style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #ffe28a; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 8;"
+                       text="CARTA #01"/>
+                <Label fx:id="detailRarityLabel"
+                       style="-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 4 11; -fx-background-radius: 8;"
+                       text="◆ ÉPICA"/>
+                <Label fx:id="detailGroupLabel"
+                       style="-fx-text-fill: #a7c2b3; -fx-font-size: 12.5px; -fx-font-weight: bold;"
+                       text="Mamífero acuático"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button styleClass="pixel-btn-secondary" text="✕ Volver al álbum" onAction="#onCloseCardDetail"/>
+            </HBox>
+
+            <HBox spacing="18" alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
+                <!-- Columna izquierda: Arte animado + badges -->
+                <VBox alignment="TOP_CENTER" spacing="10" prefWidth="255" minWidth="245">
+                    <StackPane fx:id="detailSpriteStage" styleClass="card-art-frame" prefWidth="245" prefHeight="190"/>
+                    <Label fx:id="detailNameLabel" wrapText="true" textAlignment="CENTER"
+                           style="-fx-text-fill: #fff8e3; -fx-font-size: 21px; -fx-font-weight: bold;"
+                           text="Delfín rosado"/>
+                    <Label fx:id="detailScientificLabel" wrapText="true" textAlignment="CENTER"
+                           style="-fx-text-fill: #9be7bc; -fx-font-size: 14px; -fx-font-style: italic;"
+                           text="Inia geoffrensis"/>
+                    <VBox spacing="6" alignment="CENTER" maxWidth="Infinity">
+                        <Label fx:id="detailHabitatBadge" maxWidth="Infinity" alignment="CENTER"
+                               style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #f6eed8; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 10; -fx-background-radius: 8;"
+                               text="🗺️ Región Amazónica"/>
+                        <Label fx:id="detailUicnBadge" maxWidth="Infinity" alignment="CENTER"
+                               style="-fx-text-fill: white; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 10; -fx-background-radius: 8;"
+                               text="EN · En peligro"/>
+                    </VBox>
+                </VBox>
+
+                <!-- Columna derecha: Ficha científica ampliada y fuentes -->
+                <ScrollPane fitToWidth="true" styleClass="bio-scroll" HBox.hgrow="ALWAYS" prefHeight="460">
+                    <VBox spacing="10" fillWidth="true">
+                        <padding><Insets right="6" bottom="6"/></padding>
+
+                        <VBox styleClass="card-section-box" spacing="4">
+                            <Label styleClass="card-section-label" text="🌿 DESCRIPCIÓN ECOLÓGICA"/>
+                            <Label fx:id="detailDescriptionLabel" wrapText="true" styleClass="card-section-body"/>
+                        </VBox>
+
+                        <VBox styleClass="card-section-box" spacing="4">
+                            <Label styleClass="card-section-label" text="🗺️ DISTRIBUCIÓN EN COLOMBIA"/>
+                            <Label fx:id="detailDistributionLabel" wrapText="true" styleClass="card-section-body"/>
+                        </VBox>
+
+                        <VBox styleClass="card-section-box" spacing="4">
+                            <Label styleClass="card-section-label" text="🔬 BIOLOGÍA Y DIETA"/>
+                            <Label fx:id="detailBiologyLabel" wrapText="true" styleClass="card-section-body"/>
+                        </VBox>
+
+                        <VBox styleClass="card-section-box" spacing="4">
+                            <Label styleClass="card-section-label" text="⚠️ PRINCIPALES AMENAZAS"/>
+                            <Label fx:id="detailThreatsLabel" wrapText="true" styleClass="card-section-body"/>
+                        </VBox>
+
+                        <VBox styleClass="card-source-box" spacing="3">
+                            <Label style="-fx-text-fill: #86efac; -fx-font-size: 11px; -fx-font-weight: bold;"
+                                   text="📚 FUENTES VERIFICABLES"/>
+                            <Label fx:id="detailSourceLabel" wrapText="true"
+                                   style="-fx-text-fill: #dcfce7; -fx-font-size: 12px;"/>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </HBox>
         </VBox>
     </StackPane>
 

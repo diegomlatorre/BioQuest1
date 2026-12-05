@@ -16,7 +16,7 @@ Juego educativo interactivo desarrollado en **Java 21 + JavaFX** con estética *
   - **3 corazones** por partida (cada fallo resta 1 vida; al llegar a 0 ocurre *Game Over*).
   - **Puntaje por rapidez**: `100` puntos base por acierto + hasta `100` puntos de bonificación si se responde antes de `30` segundos.
 - **Retroalimentación educativa**: al acertar, el animal aparece animado en su región del mapa junto con un dato real de conservación de la especie.
-- **Guía de Fauna**: enciclopedia interactiva filtrable por región con las 25 especies del juego.
+- **Álbum de Cartas Coleccionables (Guía de Fauna)**: las 25 especies comienzan bloqueadas como siluetas misteriosas y se desbloquean al acertarlas en partida (progreso persistente en `~/.bioquest/coleccion.properties`). Cada carta incluye rareza según UICN, sprite animado, nombre científico, descripción ecológica ampliada, distribución en Colombia, biología/dieta, amenazas y fuentes verificables (UICN, Instituto Humboldt, SiB Colombia, Parques Nacionales Naturales, WCS Colombia, Omacha y ProAves).
 - **Animaciones y música ambiental**: sprites pixel-art animados, nubes dinámicas por clima/hora y música de fondo con control global de silencio.
 
 ---
@@ -48,6 +48,8 @@ BioQuest/
 │       └── util/
 │           ├── AudioManager.java
 │           ├── ColombiaMapData.java
+│           ├── EnciclopediaFauna.java
+│           ├── ProgresoColeccion.java
 │           └── SpriteAnimator.java
 ├── src/main/resources/org/example/bioquest/
 │   ├── fxml/                            # Vistas FXML (título y juego)

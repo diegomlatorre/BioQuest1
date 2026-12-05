@@ -47,6 +47,12 @@
                     <Label fx:id="scoreLabel" styleClass="hud-score-value" text="0"/>
                 </VBox>
 
+                <!-- Contador de cartas coleccionables -->
+                <VBox styleClass="hud-pill" alignment="CENTER" spacing="1" minWidth="92">
+                    <Label styleClass="hud-label-muted" text="CARTAS"/>
+                    <Label fx:id="cardsCountLabel" styleClass="hud-label-value" text="🃏 0/25"/>
+                </VBox>
+
                 <Button fx:id="muteButton" styleClass="icon-pill-btn" text="🔊" onAction="#onToggleMute"/>
             </HBox>
         </top>
@@ -82,9 +88,12 @@
                         <HBox alignment="CENTER_LEFT" spacing="10">
                             <Label fx:id="feedbackTitleLabel" style="-fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold;" text="¡Correcto!"/>
                             <Label fx:id="feedbackPointsLabel" style="-fx-background-color: #fbbf24; -fx-text-fill: #1f1404; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 2 9; -fx-background-radius: 10;" text="+180 pts"/>
+                            <Label fx:id="feedbackUnlockLabel" styleClass="unlock-badge" text="🃏 ¡Nueva carta desbloqueada!" visible="false" managed="false"/>
                         </HBox>
                         <Label fx:id="feedbackMessageLabel" wrapText="true"
-                               style="-fx-text-fill: #f0fdf4; -fx-font-size: 13.5px;" text="Descripción del animal"/>
+                               style="-fx-text-fill: #f0fdf4; -fx-font-size: 13px;" text="Descripción del animal"/>
+                        <Label fx:id="feedbackSourceLabel" wrapText="true" visible="false" managed="false"
+                               style="-fx-text-fill: #bbf7d0; -fx-font-size: 11px; -fx-font-style: italic;" text="Fuente"/>
                     </VBox>
                     <Button fx:id="feedbackContinueButton" styleClass="pixel-btn-gold" text="Siguiente →" onAction="#onFeedbackContinue"/>
                 </HBox>
