@@ -3,6 +3,7 @@ package org.example.bioquest.controller;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
+import javafx.animation.PauseTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
@@ -119,6 +120,7 @@ public class GameController {
 
     // Temporizador por animal
     private Timeline questionTimer;
+    private PauseTransition errorAutoHide;
     private double elapsedSeconds = 0.0;
 
     // Elementos interactivos del mapa y UICN
@@ -385,6 +387,9 @@ public class GameController {
         animalCard.setOnDragDetected(event -> {
             Animal actual = gestor.getAnimalActual();
             if (actual == null || awaitingContinue) return;
+            if (feedbackBanner.isVisible()) {
+                hideFeedbackBanner();
+            }
 
             Dragboard db = animalCard.startDragAndDrop(TransferMode.MOVE);
             ClipboardContent content = new ClipboardContent();
@@ -533,6 +538,9 @@ public class GameController {
 
     private void selectHabitat(Habitat habitat) {
         if (!isMapInteractive() || awaitingContinue) return;
+        if (feedbackBanner.isVisible()) {
+            hideFeedbackBanner();
+        }
         this.selectedHabitat = habitat;
         showPreviewDropSprite(habitat);
         refreshRegionVisuals();
@@ -542,6 +550,9 @@ public class GameController {
 
     private void selectAmenaza(NivelAmenaza amenaza) {
         if (!isThreatInteractive() || awaitingContinue) return;
+        if (feedbackBanner.isVisible()) {
+            hideFeedbackBanner();
+        }
         this.selectedAmenaza = amenaza;
         refreshThreatVisuals();
         updateSelectionSummary();
@@ -655,9 +666,18 @@ public class GameController {
             if (res.isGameOver()) {
                 awaitingContinue = true;
                 verifyButton.setDisable(true);
+                clearPreviewDropSprite();
                 showEndModal(ModalMode.GAME_OVER);
             } else {
-                // Mostrar error temporalmente y permitir reintentar el mismo animal
+                // Limpiar la selección errada para que pueda intentar de nuevo inmediatamente
+                selectedHabitat = null;
+                selectedAmenaza = null;
+                clearPreviewDropSprite();
+                refreshRegionVisuals();
+                refreshThreatVisuals();
+                updateSelectionSummary();
+                updateVerifyButtonState();
+
                 showFeedbackBanner(false, res);
                 questionTimer.play();
             }
@@ -665,16 +685,18 @@ public class GameController {
     }
 
     private void showFeedbackBanner(boolean ok, ResultadoValidacion res) {
+        cancelErrorAutoHide();
         feedbackBanner.getStyleClass().removeAll("feedback-banner-ok", "feedback-banner-err");
         feedbackBanner.getStyleClass().add(ok ? "feedback-banner-ok" : "feedback-banner-err");
+        feedbackContinueButton.setVisible(true);
+        feedbackContinueButton.setManaged(true);
 
         if (ok) {
+            feedbackBanner.setOnMouseClicked(null);
             feedbackTitleLabel.setText("✨ ¡Excelente!");
             feedbackPointsLabel.setText("+" + res.getPuntosObtenidos() + " pts");
             feedbackPointsLabel.setVisible(true);
             feedbackPointsLabel.setManaged(true);
-            feedbackContinueButton.setVisible(true);
-            feedbackContinueButton.setManaged(true);
 
             if (res.isJuegoCompletado()) {
                 feedbackContinueButton.setText("🏆 Ver resultados →");
@@ -687,8 +709,12 @@ public class GameController {
             feedbackTitleLabel.setText("💔 ¡Casi! Intenta de nuevo");
             feedbackPointsLabel.setVisible(false);
             feedbackPointsLabel.setManaged(false);
-            feedbackContinueButton.setVisible(false);
-            feedbackContinueButton.setManaged(false);
+            feedbackContinueButton.setText("✕ Intentar de nuevo");
+            feedbackBanner.setOnMouseClicked(e -> hideFeedbackBanner());
+
+            errorAutoHide = new PauseTransition(Duration.seconds(3.5));
+            errorAutoHide.setOnFinished(e -> hideFeedbackBanner());
+            errorAutoHide.play();
         }
 
         feedbackMessageLabel.setText(res.getMensaje());
@@ -697,13 +723,25 @@ public class GameController {
     }
 
     private void hideFeedbackBanner() {
+        cancelErrorAutoHide();
+        feedbackBanner.setOnMouseClicked(null);
         feedbackBanner.setVisible(false);
         feedbackBanner.setManaged(false);
     }
 
+    private void cancelErrorAutoHide() {
+        if (errorAutoHide != null) {
+            errorAutoHide.stop();
+            errorAutoHide = null;
+        }
+    }
+
     @FXML
     private void onFeedbackContinue() {
-        if (lastResult == null) return;
+        if (lastResult == null || !lastResult.isAcierto()) {
+            hideFeedbackBanner();
+            return;
+        }
         hideFeedbackBanner();
 
         if (lastResult.isJuegoCompletado()) {
@@ -919,6 +957,7 @@ public class GameController {
     }
 
     private void cleanup() {
+        cancelErrorAutoHide();
         if (questionTimer != null) questionTimer.stop();
         if (currentAnimalAnim != null) currentAnimalAnim.stop();
         for (Animation a : cloudAnimations) a.stop();
