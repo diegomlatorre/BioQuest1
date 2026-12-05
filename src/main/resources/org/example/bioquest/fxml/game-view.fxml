@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootStack" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.example.bioquest.controller.GameController">
+
+    <BorderPane fx:id="mainLayout">
+
+        <!-- ==================== HUD SUPERIOR ==================== -->
+        <top>
+            <HBox styleClass="hud-bar" alignment="CENTER_LEFT" spacing="14">
+                <Button styleClass="icon-pill-btn" text="🏠 Menú" onAction="#onBackToTitle"/>
+
+                <VBox spacing="1">
+                    <Label fx:id="levelTitleLabel" styleClass="hud-level-title" text="Nivel 1 · Amanecer en Colombia"/>
+                    <Label fx:id="levelProgressLabel" styleClass="hud-label-muted" text="Especie 1 de 5 · Hábitats emblemáticos"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <!-- Vidas (3 corazones) -->
+                <HBox fx:id="heartsBox" styleClass="hud-pill" alignment="CENTER" spacing="6"/>
+
+                <!-- Temporizador y bonificación de rapidez -->
+                <VBox styleClass="hud-pill" alignment="CENTER" spacing="3" minWidth="155">
+                    <HBox alignment="CENTER" spacing="8">
+                        <Label fx:id="timerLabel" styleClass="hud-label-value" text="⏱ 0.0 s"/>
+                        <Label fx:id="bonusLabel" styleClass="hud-label-muted" text="+100 bonus"/>
+                    </HBox>
+                    <ProgressBar fx:id="bonusBar" prefWidth="135" prefHeight="8" progress="1.0" styleClass="bonus-progress"/>
+                </VBox>
+
+                <!-- Puntaje acumulado -->
+                <VBox styleClass="hud-pill" alignment="CENTER" spacing="1" minWidth="112">
+                    <Label styleClass="hud-label-muted" text="PUNTAJE"/>
+                    <Label fx:id="scoreLabel" styleClass="hud-score-value" text="0"/>
+                </VBox>
+
+                <Button fx:id="muteButton" styleClass="icon-pill-btn" text="🔊" onAction="#onToggleMute"/>
+            </HBox>
+        </top>
+
+        <!-- ==================== ESCENARIO CENTRAL (MAPA DE COLOMBIA) ==================== -->
+        <center>
+            <StackPane fx:id="stageContainer" style="-fx-background-color: #081210;">
+                <!-- Contenedor del mapa 16:9 escalado dinámicamente -->
+                <Pane fx:id="mapCanvas">
+                    <ImageView fx:id="mapImageView" preserveRatio="false" smooth="false"/>
+                    <Pane fx:id="cloudLayer" mouseTransparent="true"/>
+                    <Pane fx:id="polygonLayer"/>
+                    <Pane fx:id="placedAnimalsLayer" mouseTransparent="true"/>
+                    <Pane fx:id="pinLayer" pickOnBounds="false"/>
+                </Pane>
+
+                <!-- Tablero de Categorías UICN (Overlay limpio para Nivel 4) -->
+                <VBox fx:id="level4ThreatOverlay" alignment="CENTER" spacing="12" maxWidth="620"
+                      visible="false" managed="false"
+                      style="-fx-background-color: rgba(10, 20, 17, 0.86); -fx-background-radius: 18; -fx-border-color: #e0ad48; -fx-border-width: 2.5; -fx-border-radius: 18; -fx-padding: 20 24 20 24;">
+                    <Label style="-fx-text-fill: #ffe28a; -fx-font-size: 20px; -fx-font-weight: bold;"
+                           text="🛡️ Lista Roja de la UICN"/>
+                    <Label wrapText="true" style="-fx-text-fill: #cfe4d8; -fx-font-size: 13px; -fx-text-alignment: center;"
+                           text="Arrastra el animal actual (o haz clic) sobre su categoría de amenaza y luego presiona VERIFICAR."/>
+                    <VBox fx:id="level4ThreatList" spacing="9" fillWidth="true"/>
+                </VBox>
+
+                <!-- Banner inferior de retroalimentación (acierto / error) -->
+                <HBox fx:id="feedbackBanner" alignment="CENTER_LEFT" spacing="16" maxWidth="840"
+                      visible="false" managed="false" StackPane.alignment="BOTTOM_CENTER">
+                    <StackPane.margin><Insets bottom="18" left="22" right="22"/></StackPane.margin>
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label fx:id="feedbackTitleLabel" style="-fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold;" text="¡Correcto!"/>
+                            <Label fx:id="feedbackPointsLabel" style="-fx-background-color: #fbbf24; -fx-text-fill: #1f1404; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 2 9; -fx-background-radius: 10;" text="+180 pts"/>
+                        </HBox>
+                        <Label fx:id="feedbackMessageLabel" wrapText="true"
+                               style="-fx-text-fill: #f0fdf4; -fx-font-size: 13.5px;" text="Descripción del animal"/>
+                    </VBox>
+                    <Button fx:id="feedbackContinueButton" styleClass="pixel-btn-gold" text="Siguiente →" onAction="#onFeedbackContinue"/>
+                </HBox>
+            </StackPane>
+        </center>
+
+        <!-- ==================== PANEL DERECHO DEL EXPLORADOR ==================== -->
+        <right>
+            <VBox styleClass="side-panel" prefWidth="335" spacing="12">
+                <!-- Instrucción del nivel -->
+                <VBox styleClass="instruction-box" spacing="4">
+                    <Label style="-fx-text-fill: #ffd45c; -fx-font-size: 11.5px; -fx-font-weight: bold;" text="MISIÓN ACTUAL"/>
+                    <Label fx:id="instructionLabel" styleClass="instruction-text" wrapText="true"
+                           text="Arrastra el animal hacia su región en el mapa de Colombia y presiona VERIFICAR."/>
+                </VBox>
+
+                <!-- Tarjeta del animal actual (Arrastrable) -->
+                <VBox fx:id="animalCard" styleClass="animal-card, animal-card-draggable" alignment="CENTER" spacing="8">
+                    <StackPane fx:id="animalSpriteStage" styleClass="animal-stage-box" prefHeight="138" maxWidth="Infinity"/>
+                    <Label fx:id="animalNameLabel" styleClass="animal-name" wrapText="true" text="Delfín rosado"/>
+                    <Label fx:id="dragHintLabel" styleClass="drag-hint" text="✋ Arrastra al mapa o haz clic en una región"/>
+                </VBox>
+
+                <!-- Selector compacto de Amenaza UICN (solo visible en Nivel 5) -->
+                <VBox fx:id="level5ThreatBox" spacing="6" visible="false" managed="false">
+                    <Label style="-fx-text-fill: #ffd45c; -fx-font-size: 11.5px; -fx-font-weight: bold;"
+                           text="NIVEL DE AMENAZA UICN (NIVEL 5)"/>
+                    <VBox fx:id="level5ThreatList" spacing="5"/>
+                </VBox>
+
+                <!-- Resumen de selección actual -->
+                <VBox fx:id="selectionSummaryBox" styleClass="selection-chip" spacing="4">
+                    <Label style="-fx-text-fill: #a7c2b3; -fx-font-size: 11px; -fx-font-weight: bold;" text="TU SELECCIÓN"/>
+                    <Label fx:id="selectedHabitatLabel" style="-fx-text-fill: #fff6dc; -fx-font-size: 13px; -fx-font-weight: bold;"
+                           text="🗺️ Hábitat: Sin elegir"/>
+                    <Label fx:id="selectedThreatLabel" style="-fx-text-fill: #fff6dc; -fx-font-size: 13px; -fx-font-weight: bold;"
+                           text="🛡️ Amenaza: Sin elegir" visible="false" managed="false"/>
+                </VBox>
+
+                <Region VBox.vgrow="ALWAYS"/>
+
+                <!-- Botón principal de verificación -->
+                <Button fx:id="verifyButton" styleClass="pixel-btn-primary" maxWidth="Infinity"
+                        text="✓  VERIFICAR" disable="true" onAction="#onVerifyClicked"/>
+            </VBox>
+        </right>
+
+    </BorderPane>
+
+    <!-- ==================== MODAL: TRANSICIÓN DE NIVEL / FIN DE PARTIDA ==================== -->
+    <StackPane fx:id="modalOverlay" styleClass="modal-overlay" visible="false" managed="false">
+        <VBox fx:id="modalCard" styleClass="modal-card" maxWidth="640" spacing="16" alignment="CENTER">
+            <Label fx:id="modalBadgeLabel"
+                   style="-fx-background-color: #d9a441; -fx-text-fill: #1c1203; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 4 14; -fx-background-radius: 12;"
+                   text="NIVEL COMPLETADO"/>
+            <Label fx:id="modalTitleLabel" styleClass="modal-title" text="¡Nivel 1 superado!" textAlignment="CENTER" wrapText="true"/>
+            <Label fx:id="modalSubtitleLabel" styleClass="modal-subtitle" textAlignment="CENTER" wrapText="true"
+                   text="Has ubicado correctamente a las 5 especies."/>
+
+            <!-- Vitrina de animales descubiertos en el nivel -->
+            <HBox fx:id="modalAnimalsBox" alignment="CENTER" spacing="16"/>
+
+            <!-- Estadísticas -->
+            <HBox alignment="CENTER" spacing="18">
+                <VBox styleClass="hud-pill" alignment="CENTER" minWidth="130">
+                    <Label styleClass="hud-label-muted" text="PUNTAJE TOTAL"/>
+                    <Label fx:id="modalScoreLabel" styleClass="hud-score-value" text="0"/>
+                </VBox>
+                <VBox styleClass="hud-pill" alignment="CENTER" minWidth="130">
+                    <Label styleClass="hud-label-muted" text="CORAZONES"/>
+                    <Label fx:id="modalHeartsLabel" style="-fx-text-fill: #ff5c6c; -fx-font-size: 18px; -fx-font-weight: bold;" text="♥ ♥ ♥"/>
+                </VBox>
+            </HBox>
+
+            <HBox alignment="CENTER" spacing="14">
+                <Button fx:id="modalPrimaryButton" styleClass="pixel-btn-primary" text="Siguiente Nivel →" onAction="#onModalPrimaryAction"/>
+                <Button fx:id="modalSecondaryButton" styleClass="pixel-btn-secondary" text="Volver al Menú" onAction="#onBackToTitle"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+
+</StackPane>

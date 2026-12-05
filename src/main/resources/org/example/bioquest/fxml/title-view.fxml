@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.TilePane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.example.bioquest.controller.TitleController">
+
+    <!-- Fondo pixel-art de paisajes colombianos -->
+    <ImageView fx:id="bgImageView" preserveRatio="false" smooth="false"/>
+
+    <!-- Capa de nubes animadas -->
+    <Pane fx:id="cloudLayer" mouseTransparent="true"/>
+
+    <!-- Sutil degradado para dar contraste al menú -->
+    <Region mouseTransparent="true"
+            style="-fx-background-color: linear-gradient(to bottom, rgba(7,16,13,0.28), rgba(7,16,13,0.12) 45%, rgba(7,16,13,0.68));"/>
+
+    <!-- Barra superior derecha: control de música -->
+    <HBox alignment="TOP_RIGHT" pickOnBounds="false" spacing="10">
+        <padding><Insets top="18" right="22"/></padding>
+        <Button fx:id="muteButton" styleClass="icon-pill-btn" text="🔊 Música: ON" onAction="#onToggleMute"/>
+    </HBox>
+
+    <!-- Contenido central del menú principal -->
+    <VBox alignment="CENTER" spacing="16" maxWidth="880" pickOnBounds="false">
+        <padding><Insets top="10" bottom="90" left="24" right="24"/></padding>
+
+        <VBox fx:id="logoContainer" alignment="CENTER" spacing="4">
+            <ImageView fx:id="titleLogoView" fitWidth="560" preserveRatio="true" smooth="false"/>
+            <ImageView fx:id="subtitleLogoView" fitWidth="520" preserveRatio="true" smooth="false"/>
+        </VBox>
+
+        <Region prefHeight="10"/>
+
+        <Button fx:id="playButton" styleClass="pixel-btn-primary" text="▶  JUGAR AVENTURA"
+                prefWidth="310" onAction="#onPlayClicked"/>
+
+        <HBox alignment="CENTER" spacing="14">
+            <Button styleClass="pixel-btn-gold" text="❓  Cómo jugar"
+                    prefWidth="195" onAction="#onHowToPlayClicked"/>
+            <Button styleClass="pixel-btn-secondary" text="📖  Guía de Fauna (25)"
+                    prefWidth="215" onAction="#onBestiaryClicked"/>
+        </HBox>
+    </VBox>
+
+    <!-- Desfile animado de fauna colombiana en la parte inferior -->
+    <HBox fx:id="paradeBox" alignment="BOTTOM_CENTER" spacing="34" pickOnBounds="false" mouseTransparent="true"
+          StackPane.alignment="BOTTOM_CENTER">
+        <padding><Insets bottom="16"/></padding>
+    </HBox>
+
+    <!-- Modal: Cómo Jugar -->
+    <StackPane fx:id="howToPlayOverlay" styleClass="modal-overlay" visible="false" managed="false">
+        <VBox styleClass="modal-card" maxWidth="650" maxHeight="560" spacing="14" alignment="CENTER_LEFT">
+            <Label styleClass="modal-title" text="¿Cómo se juega BioQuest?"/>
+            <Label wrapText="true" styleClass="modal-subtitle"
+                   text="Explora las 5 regiones naturales de Colombia y protege su biodiversidad a lo largo de 5 niveles (25 especies en total):"/>
+
+            <VBox spacing="9" style="-fx-background-color: rgba(0,0,0,0.28); -fx-background-radius: 12; -fx-padding: 14;">
+                <Label wrapText="true" style="-fx-text-fill: #f6eed8; -fx-font-size: 14px;"
+                       text="🗺️  Niveles 1, 2 y 3 · Hábitats: Arrastra el animal hacia su región en el mapa de Colombia (o haz clic en la región) y presiona VERIFICAR."/>
+                <Label wrapText="true" style="-fx-text-fill: #f6eed8; -fx-font-size: 14px;"
+                       text="🛡️  Nivel 4 · Lista Roja UICN: Clasifica cada especie según su categoría de amenaza (de Preocupación menor a En peligro crítico)."/>
+                <Label wrapText="true" style="-fx-text-fill: #f6eed8; -fx-font-size: 14px;"
+                       text="⚡  Nivel 5 · Tormenta Final: ¡Reto maestro! Debes elegir simultáneamente el HÁBITAT en el mapa y el NIVEL DE AMENAZA UICN."/>
+                <Label wrapText="true" style="-fx-text-fill: #ff8e99; -fx-font-size: 14px;"
+                       text="❤️  3 Corazones: Cada error resta una vida. Si pierdes las 3, termina la partida."/>
+                <Label wrapText="true" style="-fx-text-fill: #ffd45c; -fx-font-size: 14px;"
+                       text="⏱️  Puntaje por rapidez: 100 puntos base + hasta 100 puntos extra si respondes antes de 30 segundos."/>
+            </VBox>
+
+            <HBox alignment="CENTER_RIGHT" spacing="12">
+                <Button styleClass="pixel-btn-primary" text="¡Entendido, a jugar!" onAction="#onPlayFromModal"/>
+                <Button styleClass="pixel-btn-secondary" text="Cerrar" onAction="#onCloseModals"/>
+            </HBox>
+        </VBox>
+    </StackPane>
+
+    <!-- Modal: Guía de Fauna (Enciclopedia interactiva) -->
+    <StackPane fx:id="bestiaryOverlay" styleClass="modal-overlay" visible="false" managed="false">
+        <VBox styleClass="modal-card" maxWidth="980" maxHeight="650" spacing="12">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                    <Label styleClass="modal-title" text="📖 Guía de Fauna de Colombia"/>
+                    <Label styleClass="modal-subtitle"
+                           text="Estudia las 25 especies del juego, su región natural y su categoría en la Lista Roja UICN."/>
+                </VBox>
+                <Button styleClass="pixel-btn-secondary" text="✕ Cerrar" onAction="#onCloseModals"/>
+            </HBox>
+
+            <HBox fx:id="bestiaryFilterBar" spacing="8" alignment="CENTER_LEFT"/>
+
+            <ScrollPane fitToWidth="true" styleClass="bio-scroll" VBox.vgrow="ALWAYS">
+                <TilePane fx:id="bestiaryGrid" hgap="12" vgap="12" prefColumns="3" alignment="TOP_CENTER">
+                    <padding><Insets top="6" bottom="10" left="4" right="8"/></padding>
+                </TilePane>
+            </ScrollPane>
+        </VBox>
+    </StackPane>
+
+</StackPane>

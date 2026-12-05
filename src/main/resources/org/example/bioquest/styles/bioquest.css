@@ -1,0 +1,440 @@
+/* ==========================================================================
+   BioQuest: Descubriendo la fauna de Colombia
+   Tema visual inspirado en aventura pixel-art (piedra tallada, selva y oro)
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Trebuchet MS", "Verdana", "Segoe UI", sans-serif;
+    -fx-background-color: #0d1915;
+}
+
+/* ---------- Botones estilo aventura / pixel-art ---------- */
+
+.pixel-btn-primary {
+    -fx-background-color: linear-gradient(to bottom, #43b568, #288547);
+    -fx-text-fill: #fffdf5;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-padding: 13 30 13 30;
+    -fx-background-radius: 10;
+    -fx-border-color: #b7f4c9 #144d28 #144d28 #7de29c;
+    -fx-border-width: 2 2 5 2;
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 10, 0.25, 0, 4);
+}
+
+.pixel-btn-primary:hover {
+    -fx-background-color: linear-gradient(to bottom, #54cf7b, #319c55);
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+}
+
+.pixel-btn-primary:pressed {
+    -fx-background-color: #216f3b;
+    -fx-border-width: 3 2 2 2;
+    -fx-translate-y: 2;
+}
+
+.pixel-btn-primary:disabled {
+    -fx-opacity: 0.48;
+    -fx-cursor: default;
+}
+
+.pixel-btn-gold {
+    -fx-background-color: linear-gradient(to bottom, #f2be42, #c9861b);
+    -fx-text-fill: #1f1404;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 11 26 11 26;
+    -fx-background-radius: 10;
+    -fx-border-color: #ffe89e #6e4507 #6e4507 #fbd36a;
+    -fx-border-width: 2 2 5 2;
+    -fx-border-radius: 10;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 10, 0.25, 0, 4);
+}
+
+.pixel-btn-gold:hover {
+    -fx-background-color: linear-gradient(to bottom, #ffd059, #db9623);
+    -fx-scale-x: 1.03;
+    -fx-scale-y: 1.03;
+}
+
+.pixel-btn-gold:pressed {
+    -fx-border-width: 3 2 2 2;
+    -fx-translate-y: 2;
+}
+
+.pixel-btn-gold:disabled {
+    -fx-opacity: 0.45;
+    -fx-cursor: default;
+}
+
+.pixel-btn-secondary {
+    -fx-background-color: linear-gradient(to bottom, #3b4b43, #23302a);
+    -fx-text-fill: #f5edd6;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 10 20 10 20;
+    -fx-background-radius: 9;
+    -fx-border-color: #82998d #121a16 #121a16 #647a6e;
+    -fx-border-width: 2 2 4 2;
+    -fx-border-radius: 9;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 8, 0.2, 0, 3);
+}
+
+.pixel-btn-secondary:hover {
+    -fx-background-color: linear-gradient(to bottom, #4b5f55, #2e4038);
+}
+
+.pixel-btn-secondary:pressed {
+    -fx-translate-y: 1;
+}
+
+.icon-pill-btn {
+    -fx-background-color: rgba(18, 31, 26, 0.84);
+    -fx-text-fill: #f6eed8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 7 14 7 14;
+    -fx-background-radius: 20;
+    -fx-border-color: rgba(235, 195, 98, 0.65);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 20;
+    -fx-cursor: hand;
+}
+
+.icon-pill-btn:hover {
+    -fx-background-color: rgba(33, 56, 46, 0.94);
+    -fx-border-color: #ffe08a;
+}
+
+/* ---------- HUD superior del juego ---------- */
+
+.hud-bar {
+    -fx-background-color: linear-gradient(to bottom, rgba(16, 28, 23, 0.94), rgba(11, 20, 17, 0.90));
+    -fx-border-color: transparent transparent #c99a3e transparent;
+    -fx-border-width: 0 0 2.5 0;
+    -fx-padding: 10 18 10 18;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 12, 0.2, 0, 3);
+}
+
+.hud-pill {
+    -fx-background-color: rgba(31, 50, 42, 0.88);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(217, 170, 74, 0.55);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 5 13 5 13;
+}
+
+.hud-label-muted {
+    -fx-text-fill: #a7c2b3;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.hud-label-value {
+    -fx-text-fill: #fff5d6;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.hud-score-value {
+    -fx-text-fill: #ffd45c;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.hud-level-title {
+    -fx-text-fill: #ffe28a;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.heart-full {
+    -fx-text-fill: #ff4757;
+    -fx-font-size: 22px;
+    -fx-effect: dropshadow(gaussian, rgba(255, 71, 87, 0.55), 6, 0.3, 0, 0);
+}
+
+.heart-empty {
+    -fx-text-fill: #4b5a53;
+    -fx-font-size: 22px;
+}
+
+/* Barra de tiempo / bonificación */
+.bonus-progress .track {
+    -fx-background-color: rgba(255, 255, 255, 0.14);
+    -fx-background-radius: 6;
+}
+
+.bonus-progress .bar {
+    -fx-background-color: linear-gradient(to right, #34d399, #fbbf24);
+    -fx-background-radius: 6;
+    -fx-background-insets: 0;
+}
+
+.bonus-progress-low .bar {
+    -fx-background-color: linear-gradient(to right, #f97316, #ef4444);
+}
+
+/* ---------- Panel lateral / Tarjeta del animal ---------- */
+
+.side-panel {
+    -fx-background-color: linear-gradient(to bottom, rgba(18, 32, 26, 0.94), rgba(13, 23, 19, 0.95));
+    -fx-border-color: transparent transparent transparent rgba(201, 154, 62, 0.72);
+    -fx-border-width: 0 0 0 2.5;
+    -fx-padding: 16;
+}
+
+.animal-card {
+    -fx-background-color: linear-gradient(to bottom, #263d33, #192b23);
+    -fx-background-radius: 14;
+    -fx-border-color: #d9a441;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 14;
+    -fx-padding: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 12, 0.25, 0, 4);
+}
+
+.animal-card-draggable {
+    -fx-cursor: open-hand;
+}
+
+.animal-card-draggable:hover {
+    -fx-border-color: #ffe380;
+    -fx-background-color: linear-gradient(to bottom, #2f4c3f, #1f362c);
+}
+
+.animal-stage-box {
+    -fx-background-color: radial-gradient(center 50% 60%, radius 70%, rgba(120, 210, 155, 0.22), rgba(9, 17, 14, 0.55));
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.animal-name {
+    -fx-text-fill: #fff7df;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+}
+
+.drag-hint {
+    -fx-text-fill: #8de6b0;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.instruction-box {
+    -fx-background-color: rgba(242, 190, 66, 0.14);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(242, 190, 66, 0.45);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 10 12 10 12;
+}
+
+.instruction-text {
+    -fx-text-fill: #f9efc9;
+    -fx-font-size: 12.5px;
+}
+
+/* ---------- Etiquetas interactivas sobre el mapa de Colombia ---------- */
+
+.region-pin {
+    -fx-background-color: rgba(14, 24, 20, 0.84);
+    -fx-text-fill: #fff8e3;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 12 5 12;
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(255, 224, 138, 0.78);
+    -fx-border-width: 1.8;
+    -fx-border-radius: 14;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.72), 8, 0.35, 0, 2);
+}
+
+.region-pin:hover {
+    -fx-background-color: rgba(34, 62, 49, 0.95);
+    -fx-border-color: #ffffff;
+    -fx-scale-x: 1.07;
+    -fx-scale-y: 1.07;
+}
+
+.region-pin-selected {
+    -fx-background-color: linear-gradient(to bottom, #f5c344, #d18c1d);
+    -fx-text-fill: #1b1102;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 2.5;
+    -fx-scale-x: 1.1;
+    -fx-scale-y: 1.1;
+}
+
+.region-pin-dragover {
+    -fx-background-color: linear-gradient(to bottom, #4ade80, #16a34a);
+    -fx-text-fill: #072210;
+    -fx-border-color: #ffffff;
+    -fx-border-width: 2.5;
+    -fx-scale-x: 1.14;
+    -fx-scale-y: 1.14;
+}
+
+/* ---------- Tarjetas de categoría UICN (Niveles 4 y 5) ---------- */
+
+.threat-card {
+    -fx-background-color: rgba(20, 34, 28, 0.90);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.22);
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 6, 0.2, 0, 2);
+}
+
+.threat-card:hover {
+    -fx-background-color: rgba(35, 58, 48, 0.96);
+    -fx-border-color: #ffe08a;
+}
+
+.threat-card-selected {
+    -fx-background-color: rgba(58, 72, 34, 0.96);
+    -fx-border-color: #ffd65c;
+    -fx-border-width: 2.8;
+    -fx-effect: dropshadow(gaussian, rgba(255, 214, 92, 0.5), 10, 0.3, 0, 0);
+}
+
+.threat-card-dragover {
+    -fx-background-color: rgba(34, 84, 54, 0.98);
+    -fx-border-color: #86efac;
+    -fx-border-width: 2.8;
+}
+
+.uicn-code-badge {
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 4 9 4 9;
+    -fx-background-radius: 7;
+    -fx-min-width: 38;
+    -fx-alignment: center;
+}
+
+.threat-title {
+    -fx-text-fill: #fff8e6;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold;
+}
+
+.threat-sub {
+    -fx-text-fill: #b4cbbd;
+    -fx-font-size: 11px;
+}
+
+/* ---------- Selección actual + Modales / Retroalimentación ---------- */
+
+.selection-chip {
+    -fx-background-color: rgba(16, 28, 23, 0.85);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(217, 164, 65, 0.55);
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-padding: 7 10 7 10;
+}
+
+.modal-overlay {
+    -fx-background-color: rgba(6, 13, 10, 0.78);
+}
+
+.modal-card {
+    -fx-background-color: linear-gradient(to bottom, #1e332a, #12211b);
+    -fx-background-radius: 18;
+    -fx-border-color: #e0ad48;
+    -fx-border-width: 3;
+    -fx-border-radius: 18;
+    -fx-padding: 26 30 26 30;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.78), 24, 0.35, 0, 8);
+}
+
+.modal-card-success {
+    -fx-border-color: #4ade80;
+}
+
+.modal-card-error {
+    -fx-border-color: #f87171;
+}
+
+.modal-title {
+    -fx-text-fill: #ffe28a;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+
+.modal-subtitle {
+    -fx-text-fill: #d8eadf;
+    -fx-font-size: 15px;
+}
+
+.feedback-banner-ok {
+    -fx-background-color: linear-gradient(to right, rgba(22, 101, 52, 0.96), rgba(20, 83, 45, 0.96));
+    -fx-background-radius: 14;
+    -fx-border-color: #86efac;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 14;
+    -fx-padding: 16 20 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.68), 18, 0.3, 0, 5);
+}
+
+.feedback-banner-err {
+    -fx-background-color: linear-gradient(to right, rgba(127, 29, 29, 0.96), rgba(99, 21, 21, 0.96));
+    -fx-background-radius: 14;
+    -fx-border-color: #fca5a5;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 14;
+    -fx-padding: 16 20 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.68), 18, 0.3, 0, 5);
+}
+
+/* ---------- Enciclopedia / Guía de Fauna ---------- */
+
+.bio-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.bio-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.encyclopedia-card {
+    -fx-background-color: rgba(24, 42, 34, 0.94);
+    -fx-background-radius: 12;
+    -fx-border-color: rgba(217, 164, 65, 0.55);
+    -fx-border-width: 1.5;
+    -fx-border-radius: 12;
+    -fx-padding: 12;
+}
+
+.filter-pill {
+    -fx-background-color: rgba(28, 46, 38, 0.9);
+    -fx-text-fill: #d8eadf;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 6 12 6 12;
+    -fx-background-radius: 14;
+    -fx-border-color: rgba(255, 255, 255, 0.2);
+    -fx-border-radius: 14;
+    -fx-cursor: hand;
+}
+
+.filter-pill-active {
+    -fx-background-color: #d9a441;
+    -fx-text-fill: #1b1203;
+    -fx-border-color: #fff2be;
+}
