@@ -790,7 +790,7 @@ public class GameController {
             feedbackBanner.getStyleClass().add("feedback-banner-err");
             feedbackTitleLabel.setText("💔 ¡Casi! Intenta de nuevo");
             feedbackMessageLabel.setText(res.getMensaje());
-            feedbackContinueButton.setText("✕ Intentar de nuevo");
+            feedbackContinueButton.setText("✕ Cerrar");
             feedbackContinueButton.setVisible(true);
             feedbackContinueButton.setManaged(true);
             feedbackBanner.setOnMouseClicked(e -> hideFeedbackBanner());

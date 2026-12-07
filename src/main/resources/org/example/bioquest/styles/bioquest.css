@@ -392,13 +392,13 @@
 }
 
 .feedback-banner-err {
-    -fx-background-color: linear-gradient(to right, rgba(127, 29, 29, 0.96), rgba(99, 21, 21, 0.96));
-    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to right, rgba(127, 29, 29, 0.95), rgba(92, 20, 20, 0.95));
+    -fx-background-radius: 12;
     -fx-border-color: #fca5a5;
-    -fx-border-width: 2.5;
-    -fx-border-radius: 14;
-    -fx-padding: 16 20 16 20;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.68), 18, 0.3, 0, 5);
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 9 14 9 14;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.60), 12, 0.25, 0, 4);
 }
 
 /* ---------- Enciclopedia / Guía de Fauna ---------- */
