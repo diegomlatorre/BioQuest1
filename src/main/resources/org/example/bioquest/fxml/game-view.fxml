@@ -80,23 +80,69 @@
                     <VBox fx:id="level4ThreatList" spacing="9" fillWidth="true"/>
                 </VBox>
 
-                <!-- Banner inferior de retroalimentación (acierto / error) -->
+                <!-- Banner inferior de error (se oculta al hacer clic o automáticamente) -->
                 <HBox fx:id="feedbackBanner" alignment="CENTER_LEFT" spacing="16" maxWidth="840"
                       visible="false" managed="false" StackPane.alignment="BOTTOM_CENTER">
                     <StackPane.margin><Insets bottom="18" left="22" right="22"/></StackPane.margin>
                     <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label fx:id="feedbackTitleLabel" style="-fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold;" text="¡Correcto!"/>
-                            <Label fx:id="feedbackPointsLabel" style="-fx-background-color: #fbbf24; -fx-text-fill: #1f1404; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 2 9; -fx-background-radius: 10;" text="+180 pts"/>
-                            <Label fx:id="feedbackUnlockLabel" styleClass="unlock-badge" text="🃏 ¡Nueva carta desbloqueada!" visible="false" managed="false"/>
-                        </HBox>
+                        <Label fx:id="feedbackTitleLabel" style="-fx-text-fill: #ffffff; -fx-font-size: 17px; -fx-font-weight: bold;" text="💔 ¡Casi! Intenta de nuevo"/>
                         <Label fx:id="feedbackMessageLabel" wrapText="true"
-                               style="-fx-text-fill: #f0fdf4; -fx-font-size: 13px;" text="Descripción del animal"/>
-                        <Label fx:id="feedbackSourceLabel" wrapText="true" visible="false" managed="false"
-                               style="-fx-text-fill: #bbf7d0; -fx-font-size: 11px; -fx-font-style: italic;" text="Fuente"/>
+                               style="-fx-text-fill: #fef2f2; -fx-font-size: 13.5px;" text="Mensaje de error"/>
                     </VBox>
-                    <Button fx:id="feedbackContinueButton" styleClass="pixel-btn-gold" text="Siguiente →" onAction="#onFeedbackContinue"/>
+                    <Button fx:id="feedbackContinueButton" styleClass="pixel-btn-gold" text="✕ Intentar de nuevo" onAction="#onFeedbackContinue"/>
                 </HBox>
+
+                <!-- Ficha centrada de acierto con Foto HD grande (orden: felicitación -> puntaje -> foto HD -> nombre/científico -> datos) -->
+                <StackPane fx:id="successOverlay" styleClass="modal-overlay" visible="false" managed="false">
+                    <VBox styleClass="success-showcase-card" maxWidth="610" spacing="10" alignment="CENTER">
+                        <!-- 1. Felicitación -->
+                        <HBox alignment="CENTER" spacing="10">
+                            <Label fx:id="successCongratsLabel"
+                                   style="-fx-text-fill: #86efac; -fx-font-size: 23px; -fx-font-weight: bold;"
+                                   text="✨ ¡Excelente! ¡Respuesta correcta!"/>
+                        </HBox>
+
+                        <!-- 2. Puntaje (+ insignia de nueva carta BioQuest si aplica) -->
+                        <HBox alignment="CENTER" spacing="10">
+                            <Label fx:id="successPointsLabel"
+                                   style="-fx-background-color: #fbbf24; -fx-text-fill: #1f1404; -fx-font-size: 15px; -fx-font-weight: bold; -fx-padding: 4 14; -fx-background-radius: 12;"
+                                   text="+185 pts"/>
+                            <Label fx:id="successTotalScoreLabel"
+                                   style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #fff4cf; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 4 12; -fx-background-radius: 12;"
+                                   text="Total: 185 pts"/>
+                            <Label fx:id="successUnlockLabel" styleClass="unlock-badge"
+                                   text="🃏 ¡Nueva carta BioQuest!" visible="false" managed="false"/>
+                        </HBox>
+
+                        <!-- 3. Recuadro del animal HD grande y centrado -->
+                        <StackPane fx:id="successPhotoBox" styleClass="feedback-hd-frame"
+                                   minWidth="388" prefWidth="388" maxWidth="388"
+                                   minHeight="226" prefHeight="226" maxHeight="226"/>
+
+                        <!-- 4. Nombre del animal + nombre científico -->
+                        <VBox alignment="CENTER" spacing="2">
+                            <Label fx:id="successAnimalNameLabel" wrapText="true" textAlignment="CENTER"
+                                   style="-fx-text-fill: #fff8e3; -fx-font-size: 22px; -fx-font-weight: bold;"
+                                   text="Delfín rosado"/>
+                            <Label fx:id="successScientificNameLabel" wrapText="true" textAlignment="CENTER"
+                                   style="-fx-text-fill: #9be7bc; -fx-font-size: 14.5px; -fx-font-style: italic;"
+                                   text="Inia geoffrensis"/>
+                        </VBox>
+
+                        <!-- 5. Datos del animal -->
+                        <VBox styleClass="card-section-box" spacing="5" maxWidth="Infinity">
+                            <Label fx:id="successDataLabel" wrapText="true"
+                                   style="-fx-text-fill: #e8f7ee; -fx-font-size: 13px; -fx-text-alignment: center;"
+                                   alignment="CENTER" maxWidth="Infinity"/>
+                            <Label fx:id="successSourceLabel" wrapText="true"
+                                   style="-fx-text-fill: #a7e8be; -fx-font-size: 11px; -fx-font-style: italic; -fx-text-alignment: center;"
+                                   alignment="CENTER" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <Button fx:id="successContinueButton" styleClass="pixel-btn-gold"
+                                text="Siguiente especie →" onAction="#onFeedbackContinue"/>
+                    </VBox>
+                </StackPane>
             </StackPane>
         </center>
 

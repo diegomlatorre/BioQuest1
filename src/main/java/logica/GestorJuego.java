@@ -16,7 +16,8 @@ import modelo.NivelAmenaza;
  *   <li>Niveles 1 a 3: valida únicamente el hábitat del animal.</li>
  *   <li>Nivel 4: valida únicamente el nivel de amenaza UICN del animal.</li>
  *   <li>Nivel 5: valida simultáneamente el hábitat y el nivel de amenaza.</li>
- *   <li>Sistema de 3 corazones: cada error resta 1 vida; con 0 vidas activa Game Over.</li>
+ *   <li>Sistema de 3 corazones: cada error resta 1 vida; con 0 vidas activa Game Over.
+ *       Al completar un nivel y avanzar al siguiente, las vidas se restauran a 3.</li>
  *   <li>Puntaje por rapidez: 100 puntos base más hasta 100 puntos adicionales según el tiempo.</li>
  * </ul>
  *
@@ -262,6 +263,7 @@ public class GestorJuego {
 
     /**
      * Avanza al siguiente animal del nivel o al siguiente nivel si ya se resolvieron los 5 animales.
+     * Al avanzar a un nuevo nivel, restaura los corazones del jugador a {@link #VIDAS_INICIALES}.
      *
      * @return true si se completó el nivel actual; false si aún quedan animales en el nivel
      */
@@ -274,6 +276,7 @@ public class GestorJuego {
                 nivelActual++;
                 animalesNivelActual = catalogo.getAnimalesDelNivel(nivelActual);
                 indiceAnimalActual = 0;
+                vidasRestantes = VIDAS_INICIALES;
             } else {
                 juegoCompletado = true;
             }

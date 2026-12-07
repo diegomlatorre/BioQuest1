@@ -156,4 +156,29 @@ class GestorJuegoTest {
     void tiempoNegativoLanzaExcepcion() {
         assertThrows(IllegalArgumentException.class, () -> gestor.calcularPuntaje(-1));
     }
+
+    /** Al superar un nivel, las vidas del jugador deben restaurarse a 3 corazones. */
+    @Test
+    void alSuperarUnNivelSeRestauranLasTresVidas() {
+        Animal primero = gestor.getAnimalActual();
+        Habitat incorrecto = (primero.getHabitat() == Habitat.ANDINA) ? Habitat.CARIBE : Habitat.ANDINA;
+
+        // Perder 2 corazones en el nivel 1
+        gestor.verificarRespuesta(incorrecto, null, 2.0);
+        gestor.verificarRespuesta(incorrecto, null, 2.0);
+        assertEquals(1, gestor.getVidasRestantes());
+
+        // Completar los 5 animales del nivel 1
+        ResultadoValidacion ultimo = null;
+        for (int i = 0; i < 5; i++) {
+            Animal actual = gestor.getAnimalActual();
+            ultimo = gestor.verificarRespuesta(actual.getHabitat(), actual.getNivelAmenaza(), 4.0);
+            assertTrue(ultimo.isAcierto());
+        }
+
+        assertTrue(ultimo.isNivelCompletado());
+        assertEquals(2, gestor.getNivelActual());
+        assertEquals(GestorJuego.VIDAS_INICIALES, gestor.getVidasRestantes());
+        assertEquals(GestorJuego.VIDAS_INICIALES, ultimo.getVidasRestantes());
+    }
 }

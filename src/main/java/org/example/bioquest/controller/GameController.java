@@ -81,14 +81,23 @@ public class GameController {
     @FXML private VBox level4ThreatOverlay;
     @FXML private VBox level4ThreatList;
 
-    // Retroalimentación inferior
+    // Retroalimentación inferior (errores) y ficha centrada de acierto
     @FXML private HBox feedbackBanner;
     @FXML private Label feedbackTitleLabel;
-    @FXML private Label feedbackPointsLabel;
-    @FXML private Label feedbackUnlockLabel;
     @FXML private Label feedbackMessageLabel;
-    @FXML private Label feedbackSourceLabel;
     @FXML private Button feedbackContinueButton;
+
+    @FXML private StackPane successOverlay;
+    @FXML private Label successCongratsLabel;
+    @FXML private Label successPointsLabel;
+    @FXML private Label successTotalScoreLabel;
+    @FXML private Label successUnlockLabel;
+    @FXML private StackPane successPhotoBox;
+    @FXML private Label successAnimalNameLabel;
+    @FXML private Label successScientificNameLabel;
+    @FXML private Label successDataLabel;
+    @FXML private Label successSourceLabel;
+    @FXML private Button successContinueButton;
 
     // Panel derecho
     @FXML private Label instructionLabel;
@@ -394,14 +403,25 @@ public class GameController {
     }
 
     private void setupAnimalCardDrag() {
-        animalCard.setOnDragDetected(event -> {
+        attachAnimalDragSource(animalCard, false);
+    }
+
+    /**
+     * Habilita arrastrar el animal actual desde un nodo (la tarjeta lateral o el sprite ya colocado en el mapa).
+     */
+    private void attachAnimalDragSource(Node source, boolean isMapPreview) {
+        source.setOnDragDetected(event -> {
             Animal actual = gestor.getAnimalActual();
             if (actual == null || awaitingContinue) return;
             if (feedbackBanner.isVisible()) {
                 hideFeedbackBanner();
             }
 
-            Dragboard db = animalCard.startDragAndDrop(TransferMode.MOVE);
+            if (isMapPreview) {
+                source.setOpacity(0.28);
+            }
+
+            Dragboard db = source.startDragAndDrop(TransferMode.MOVE);
             ClipboardContent content = new ClipboardContent();
             content.put(ANIMAL_DRAG_FORMAT, actual.getNombre());
             db.setContent(content);
@@ -421,6 +441,15 @@ public class GameController {
             }
             event.consume();
         });
+
+        if (isMapPreview) {
+            source.setOnDragDone(event -> {
+                if (source == previewDropSprite) {
+                    source.setOpacity(0.95);
+                }
+                event.consume();
+            });
+        }
     }
 
     private void setupQuestionTimer() {
@@ -575,10 +604,15 @@ public class GameController {
         if (actual == null) return;
 
         previewDropHabitat = habitat;
-        previewDropSprite = SpriteAnimator.createAnimalPortrait(actual, 74, 58);
-        previewDropSprite.setOpacity(0.92);
+        previewDropSprite = SpriteAnimator.createAnimalPortrait(actual, 78, 62);
+        previewDropSprite.setOpacity(0.95);
+        previewDropSprite.setPickOnBounds(true);
+        previewDropSprite.setCursor(javafx.scene.Cursor.OPEN_HAND);
         previewDropSprite.setStyle("-fx-effect: dropshadow(gaussian, rgba(255, 226, 120, 0.95), 12, 0.45, 0, 0);");
-        placedAnimalsLayer.getChildren().add(previewDropSprite);
+        Tooltip.install(previewDropSprite, new Tooltip("Arrastra a otra región para cambiar su ubicación"));
+        attachAnimalDragSource(previewDropSprite, true);
+        installHabitatDropTarget(previewDropSprite, habitat);
+        pinLayer.getChildren().add(previewDropSprite);
         repositionPreviewSprite();
     }
 
@@ -595,6 +629,7 @@ public class GameController {
 
     private void clearPreviewDropSprite() {
         if (previewDropSprite != null) {
+            pinLayer.getChildren().remove(previewDropSprite);
             placedAnimalsLayer.getChildren().remove(previewDropSprite);
             previewDropSprite = null;
             previewDropHabitat = null;
@@ -640,11 +675,10 @@ public class GameController {
     }
 
     private void clearPlacedAnimals() {
+        clearPreviewDropSprite();
         for (Animation a : placedAnimations) a.stop();
         placedAnimations.clear();
         placedAnimalsLayer.getChildren().clear();
-        previewDropSprite = null;
-        previewDropHabitat = null;
     }
 
     @FXML
@@ -701,66 +735,90 @@ public class GameController {
 
     private void showFeedbackBanner(boolean ok, ResultadoValidacion res, Animal animal, boolean nuevaCarta) {
         cancelErrorAutoHide();
-        feedbackBanner.getStyleClass().removeAll("feedback-banner-ok", "feedback-banner-err");
-        feedbackBanner.getStyleClass().add(ok ? "feedback-banner-ok" : "feedback-banner-err");
-        feedbackContinueButton.setVisible(true);
-        feedbackContinueButton.setManaged(true);
 
         if (ok) {
-            feedbackBanner.setOnMouseClicked(null);
+            hideErrorBanner();
             EnciclopediaFauna.FichaFauna ficha = EnciclopediaFauna.getFicha(animal);
-            String sci = (ficha != null) ? " (" + ficha.nombreCientifico() + ")" : "";
-            feedbackTitleLabel.setText("✨ ¡Excelente! " + animal.getNombre() + sci);
-            feedbackPointsLabel.setText("+" + res.getPuntosObtenidos() + " pts");
-            feedbackPointsLabel.setVisible(true);
-            feedbackPointsLabel.setManaged(true);
 
-            feedbackUnlockLabel.setVisible(nuevaCarta);
-            feedbackUnlockLabel.setManaged(nuevaCarta);
+            // 1. Felicitación
+            successCongratsLabel.setText("✨ ¡Excelente! ¡Respuesta correcta!");
 
-            feedbackMessageLabel.setText(ficha != null ? ficha.descripcionAmpliada() : res.getMensaje());
-            if (ficha != null) {
-                feedbackSourceLabel.setText("Fuente: " + ficha.fuente());
-                feedbackSourceLabel.setVisible(true);
-                feedbackSourceLabel.setManaged(true);
+            // 2. Puntaje + insignia de nueva carta BioQuest
+            successPointsLabel.setText("+" + res.getPuntosObtenidos() + " pts");
+            successTotalScoreLabel.setText("Total: " + res.getPuntajeTotal() + " pts");
+            successUnlockLabel.setVisible(nuevaCarta);
+            successUnlockLabel.setManaged(nuevaCarta);
+
+            // 3. Recuadro del animal HD grande y centrado
+            successPhotoBox.getChildren().setAll(SpriteAnimator.createAnimalHdCoverView(animal, 376, 214, 10));
+
+            // 4. Nombre del animal + nombre científico
+            successAnimalNameLabel.setText(animal.getNombre());
+            if (ficha != null && !ficha.nombreCientifico().isBlank()) {
+                successScientificNameLabel.setText(ficha.nombreCientifico());
+                successScientificNameLabel.setVisible(true);
+                successScientificNameLabel.setManaged(true);
             } else {
-                feedbackSourceLabel.setVisible(false);
-                feedbackSourceLabel.setManaged(false);
+                successScientificNameLabel.setVisible(false);
+                successScientificNameLabel.setManaged(false);
+            }
+
+            // 5. Datos del animal
+            successDataLabel.setText(ficha != null ? ficha.descripcionAmpliada() : res.getMensaje());
+            if (ficha != null) {
+                successSourceLabel.setText("Fuente: " + ficha.fuente());
+                successSourceLabel.setVisible(true);
+                successSourceLabel.setManaged(true);
+            } else {
+                successSourceLabel.setVisible(false);
+                successSourceLabel.setManaged(false);
             }
 
             if (res.isJuegoCompletado()) {
-                feedbackContinueButton.setText("🏆 Ver resultados →");
+                successContinueButton.setText("🏆 Ver resultados →");
             } else if (res.isNivelCompletado()) {
-                feedbackContinueButton.setText("🎉 Completar nivel →");
+                successContinueButton.setText("🎉 Completar nivel →");
             } else {
-                feedbackContinueButton.setText("Siguiente especie →");
+                successContinueButton.setText("Siguiente especie →");
             }
+
+            successOverlay.setVisible(true);
+            successOverlay.setManaged(true);
         } else {
+            hideSuccessOverlay();
+            feedbackBanner.getStyleClass().removeAll("feedback-banner-ok", "feedback-banner-err");
+            feedbackBanner.getStyleClass().add("feedback-banner-err");
             feedbackTitleLabel.setText("💔 ¡Casi! Intenta de nuevo");
-            feedbackPointsLabel.setVisible(false);
-            feedbackPointsLabel.setManaged(false);
-            feedbackUnlockLabel.setVisible(false);
-            feedbackUnlockLabel.setManaged(false);
-            feedbackSourceLabel.setVisible(false);
-            feedbackSourceLabel.setManaged(false);
             feedbackMessageLabel.setText(res.getMensaje());
             feedbackContinueButton.setText("✕ Intentar de nuevo");
+            feedbackContinueButton.setVisible(true);
+            feedbackContinueButton.setManaged(true);
             feedbackBanner.setOnMouseClicked(e -> hideFeedbackBanner());
+
+            feedbackBanner.setVisible(true);
+            feedbackBanner.setManaged(true);
 
             errorAutoHide = new PauseTransition(Duration.seconds(3.5));
             errorAutoHide.setOnFinished(e -> hideFeedbackBanner());
             errorAutoHide.play();
         }
-
-        feedbackBanner.setVisible(true);
-        feedbackBanner.setManaged(true);
     }
 
     private void hideFeedbackBanner() {
+        hideErrorBanner();
+        hideSuccessOverlay();
+    }
+
+    private void hideErrorBanner() {
         cancelErrorAutoHide();
         feedbackBanner.setOnMouseClicked(null);
         feedbackBanner.setVisible(false);
         feedbackBanner.setManaged(false);
+    }
+
+    private void hideSuccessOverlay() {
+        successOverlay.setVisible(false);
+        successOverlay.setManaged(false);
     }
 
     private void cancelErrorAutoHide() {
@@ -800,7 +858,7 @@ public class GameController {
             modalBadgeLabel.setText("NIVEL " + displayedLevel + " COMPLETADO");
             modalTitleLabel.setText("¡Gran trabajo, explorador!");
             modalSubtitleLabel.setText("Clasificaste correctamente a las 5 especies del nivel " + displayedLevel +
-                    ". Prepárate para el Nivel " + gestor.getNivelActual() + ".");
+                    ". ¡Tus 3 corazones han sido restaurados para el Nivel " + gestor.getNivelActual() + "!");
             modalPrimaryButton.setText("Avanzar al Nivel " + gestor.getNivelActual() + " →");
             populateModalAnimals(completedInCurrentLevel);
         } else if (mode == ModalMode.VICTORY) {

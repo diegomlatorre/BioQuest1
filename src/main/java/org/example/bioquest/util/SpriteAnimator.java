@@ -6,6 +6,7 @@ import javafx.animation.Timeline;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.shape.Rectangle;
 import javafx.util.Duration;
 import modelo.Animal;
 
@@ -147,6 +148,67 @@ public final class SpriteAnimator {
 
     public static Image getAnimalPortraitImage(Animal animal) {
         return loadImage("imagenes/" + extractKey(animal) + ".png");
+    }
+
+    /**
+     * Carga la fotografía real en alta definición del animal desde {@code imagenes/animaleshd/<key>.jpg}
+     * reescalada de forma eficiente para tarjetas o visor completo.
+     */
+    public static Image loadAnimalHdPhoto(Animal animal, double maxWidth) {
+        String key = extractKey(animal);
+        if (key.isBlank()) return null;
+        String cacheKey = "hd@" + (int) maxWidth + ":" + key;
+        return IMAGE_CACHE.computeIfAbsent(cacheKey, k -> {
+            URL url = SpriteAnimator.class.getResource(BASE_PATH + "imagenes/animaleshd/" + key + ".jpg");
+            if (url == null) {
+                System.err.println("Foto HD no encontrada: " + BASE_PATH + "imagenes/animaleshd/" + key + ".jpg");
+                return null;
+            }
+            return new Image(url.toExternalForm(), maxWidth, 0, true, true, false);
+        });
+    }
+
+    /**
+     * Crea un ImageView con la fotografía real HD del animal recortada proporcionalmente (aspect-fill / cover)
+     * con esquinas redondeadas opcionales, sin deformación ni bandas negras.
+     */
+    public static ImageView createAnimalHdCoverView(Animal animal, double width, double height, double cornerRadius) {
+        double loadWidth = Math.max(480, width * 2.0);
+        Image img = loadAnimalHdPhoto(animal, loadWidth);
+        ImageView view = new ImageView(img);
+        view.setFitWidth(width);
+        view.setFitHeight(height);
+        view.setPreserveRatio(false);
+        view.setSmooth(true);
+
+        if (img != null && img.getWidth() > 0 && img.getHeight() > 0) {
+            double imgW = img.getWidth();
+            double imgH = img.getHeight();
+            double targetRatio = width / height;
+            double imgRatio = imgW / imgH;
+
+            double vpW, vpH, vpX, vpY;
+            if (imgRatio > targetRatio) {
+                vpH = imgH;
+                vpW = imgH * targetRatio;
+                vpX = (imgW - vpW) / 2.0;
+                vpY = 0;
+            } else {
+                vpW = imgW;
+                vpH = imgW / targetRatio;
+                vpX = 0;
+                vpY = (imgH - vpH) / 2.0;
+            }
+            view.setViewport(new Rectangle2D(vpX, vpY, vpW, vpH));
+        }
+
+        if (cornerRadius > 0) {
+            Rectangle clip = new Rectangle(width, height);
+            clip.setArcWidth(cornerRadius * 2);
+            clip.setArcHeight(cornerRadius * 2);
+            view.setClip(clip);
+        }
+        return view;
     }
 
     /**

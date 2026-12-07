@@ -25,6 +25,7 @@ import modelo.CatalogoAnimales;
 import modelo.Habitat;
 import org.example.bioquest.BioQuestApp;
 import org.example.bioquest.util.AudioManager;
+import org.example.bioquest.util.BioQuestCardFactory;
 import org.example.bioquest.util.ColombiaMapData;
 import org.example.bioquest.util.EnciclopediaFauna;
 import org.example.bioquest.util.ProgresoColeccion;
@@ -66,6 +67,7 @@ public class TitleController {
     @FXML private Label detailNumberLabel;
     @FXML private Label detailRarityLabel;
     @FXML private Label detailGroupLabel;
+    @FXML private StackPane detailBioQuestCardSlot;
     @FXML private StackPane detailSpriteStage;
     @FXML private Label detailNameLabel;
     @FXML private Label detailScientificLabel;
@@ -233,118 +235,13 @@ public class TitleController {
     }
 
     private VBox buildUnlockedCard(Animal animal, EnciclopediaFauna.FichaFauna ficha) {
-        EnciclopediaFauna.RarezaCarta rareza = EnciclopediaFauna.getRareza(animal.getNivelAmenaza());
-        ColombiaMapData.AmenazaInfo amenazaInfo = ColombiaMapData.getAmenaza(animal.getNivelAmenaza());
-
-        VBox card = new VBox(7);
-        card.getStyleClass().add("encyclopedia-card");
-        card.setPrefWidth(226);
-        card.setAlignment(Pos.TOP_CENTER);
-        card.setStyle("-fx-border-color: " + rareza.colorBorde() + ";");
-
-        // Encabezado de carta: #01 + rareza
-        HBox topRow = new HBox(6);
-        topRow.setAlignment(Pos.CENTER_LEFT);
-        int num = (ficha != null) ? ficha.numeroCarta() : 0;
-        Label numLbl = new Label(String.format("#%02d", num));
-        numLbl.setStyle("-fx-text-fill: #ffe28a; -fx-font-size: 11px; -fx-font-weight: bold;");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label rarityLbl = new Label(rareza.etiqueta());
-        rarityLbl.setStyle("-fx-background-color: " + rareza.colorFondoBadge() + "; -fx-text-fill: white; " +
-                "-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 2 6; -fx-background-radius: 6;");
-        topRow.getChildren().addAll(numLbl, spacer, rarityLbl);
-
-        // Marco de arte
-        StackPane artFrame = new StackPane();
-        artFrame.getStyleClass().add("card-art-frame");
-        artFrame.setPrefHeight(96);
-        artFrame.getChildren().add(SpriteAnimator.createAnimalPortrait(animal, 128, 82));
-
-        // Nombre común y científico
-        Label name = new Label(animal.getNombre());
-        name.setWrapText(true);
-        name.setAlignment(Pos.CENTER);
-        name.setStyle("-fx-text-fill: #fff7df; -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-alignment: center;");
-
-        Label sci = new Label(ficha != null ? ficha.nombreCientifico() : "");
-        sci.setStyle("-fx-text-fill: #8de6b0; -fx-font-size: 11px; -fx-font-style: italic;");
-
-        // Badges Hábitat + UICN
-        HBox badges = new HBox(5);
-        badges.setAlignment(Pos.CENTER);
-
-        Label habBadge = new Label("🗺️ " + animal.getHabitat().getNombreVisible());
-        habBadge.setStyle("-fx-background-color: rgba(255,255,255,0.11); -fx-text-fill: #e8f5ec; " +
-                "-fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 2 7; -fx-background-radius: 6;");
-
-        Label uicnBadge = new Label(amenazaInfo.codigoUicn());
-        uicnBadge.setStyle("-fx-background-color: " + amenazaInfo.hexColor() + "; -fx-text-fill: white; " +
-                "-fx-font-size: 10px; -fx-font-weight: bold; -fx-padding: 2 7; -fx-background-radius: 6;");
-        badges.getChildren().addAll(habBadge, uicnBadge);
-
-        // Extracto breve
-        Label teaser = new Label(animal.getDescripcion());
-        teaser.setWrapText(true);
-        teaser.setMaxHeight(46);
-        teaser.setStyle("-fx-text-fill: #c7ddd0; -fx-font-size: 11px;");
-
-        Label cta = new Label("🔍 Ver ficha científica");
-        cta.setStyle("-fx-text-fill: #ffd45c; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 2 0 0 0;");
-
-        card.getChildren().addAll(topRow, artFrame, name, sci, badges, teaser, cta);
+        VBox card = BioQuestCardFactory.createUnlockedCard(animal, ficha, false);
         card.setOnMouseClicked(e -> openCardDetail(animal, ficha));
         return card;
     }
 
     private VBox buildLockedCard(Animal animal, EnciclopediaFauna.FichaFauna ficha) {
-        VBox card = new VBox(8);
-        card.getStyleClass().add("encyclopedia-card-locked");
-        card.setPrefWidth(226);
-        card.setAlignment(Pos.TOP_CENTER);
-
-        HBox topRow = new HBox(6);
-        topRow.setAlignment(Pos.CENTER_LEFT);
-        int num = (ficha != null) ? ficha.numeroCarta() : 0;
-        Label numLbl = new Label(String.format("#%02d", num));
-        numLbl.setStyle("-fx-text-fill: #7f968a; -fx-font-size: 11px; -fx-font-weight: bold;");
-
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Label lockLbl = new Label("🔒 BLOQUEADA");
-        lockLbl.setStyle("-fx-background-color: rgba(255,255,255,0.08); -fx-text-fill: #94aba0; " +
-                "-fx-font-size: 9.5px; -fx-font-weight: bold; -fx-padding: 2 6; -fx-background-radius: 6;");
-        topRow.getChildren().addAll(numLbl, spacer, lockLbl);
-
-        // Silueta misteriosa del sprite
-        StackPane artFrame = new StackPane();
-        artFrame.getStyleClass().add("card-art-frame-locked");
-        artFrame.setPrefHeight(96);
-
-        ImageView silhouette = SpriteAnimator.createAnimalPortrait(animal, 118, 76);
-        ColorAdjust darken = new ColorAdjust();
-        darken.setBrightness(-1.0);
-        silhouette.setEffect(darken);
-        silhouette.setOpacity(0.55);
-
-        Label qMark = new Label("?");
-        qMark.setStyle("-fx-text-fill: rgba(255, 224, 138, 0.72); -fx-font-size: 32px; -fx-font-weight: bold;");
-        artFrame.getChildren().addAll(silhouette, qMark);
-
-        Label unknownTitle = new Label("???");
-        unknownTitle.setStyle("-fx-text-fill: #9db2a7; -fx-font-size: 15px; -fx-font-weight: bold;");
-
-        int nivel = (ficha != null) ? ficha.nivelOrigen() : 1;
-        Label hint = new Label("Acierta esta especie en el Nivel " + nivel + " para desbloquear su carta coleccionable.");
-        hint.setWrapText(true);
-        hint.setAlignment(Pos.CENTER);
-        hint.setStyle("-fx-text-fill: #7a9186; -fx-font-size: 11.5px; -fx-text-alignment: center;");
-
-        card.getChildren().addAll(topRow, artFrame, unknownTitle, hint);
-        return card;
+        return BioQuestCardFactory.createLockedCard(animal, ficha);
     }
 
     private void openCardDetail(Animal animal, EnciclopediaFauna.FichaFauna ficha) {
@@ -354,14 +251,18 @@ public class TitleController {
 
         cardDetailCard.setStyle("-fx-border-color: " + rareza.colorBorde() + ";");
         int num = (ficha != null) ? ficha.numeroCarta() : 0;
-        detailNumberLabel.setText(String.format("CARTA #%02d / 25", num));
+        detailNumberLabel.setText(String.format("CARTA BIOQUEST #%02d / 25", num));
         detailRarityLabel.setText(rareza.etiqueta());
         detailRarityLabel.setStyle("-fx-background-color: " + rareza.colorFondoBadge() +
                 "; -fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 4 11; -fx-background-radius: 8;");
         detailGroupLabel.setText(ficha != null ? ficha.grupoTaxonomico() : "Fauna de Colombia");
 
+        // Carta BioQuest en tamaño completo con Foto Real HD
+        detailBioQuestCardSlot.getChildren().setAll(BioQuestCardFactory.createUnlockedCard(animal, ficha, true));
+
+        // Miniatura animada pixel-art en el encabezado de la ficha científica
         detailSpriteStage.getChildren().clear();
-        detailAnimalAnim = SpriteAnimator.createAnimalAnimation(animal, 200, 150, 6.0);
+        detailAnimalAnim = SpriteAnimator.createAnimalAnimation(animal, 82, 60, 6.0);
         detailSpriteStage.getChildren().add(detailAnimalAnim.view());
 
         detailNameLabel.setText(animal.getNombre());
@@ -369,7 +270,7 @@ public class TitleController {
         detailHabitatBadge.setText("🗺️ Región " + animal.getHabitat().getNombreVisible());
         detailUicnBadge.setText(amenazaInfo.codigoUicn() + " · " + animal.getNivelAmenaza().getNombreVisible());
         detailUicnBadge.setStyle("-fx-background-color: " + amenazaInfo.hexColor() +
-                "; -fx-text-fill: white; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 10; -fx-background-radius: 8;");
+                "; -fx-text-fill: white; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 7;");
 
         if (ficha != null) {
             detailDescriptionLabel.setText(ficha.descripcionAmpliada());

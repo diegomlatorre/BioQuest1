@@ -89,17 +89,17 @@
         </VBox>
     </StackPane>
 
-    <!-- Modal: Álbum de Cartas Coleccionables (Guía de Fauna) -->
+    <!-- Modal: Álbum de Cartas BioQuest (Guía de Fauna) -->
     <StackPane fx:id="bestiaryOverlay" styleClass="modal-overlay" visible="false" managed="false">
         <VBox styleClass="modal-card" maxWidth="1040" maxHeight="680" spacing="12">
             <HBox alignment="CENTER_LEFT" spacing="14">
                 <VBox spacing="4" HBox.hgrow="ALWAYS">
                     <HBox alignment="CENTER_LEFT" spacing="12">
-                        <Label styleClass="modal-title" text="🃏 Álbum de Fauna Colombiana"/>
+                        <Label styleClass="modal-title" text="🃏 Álbum de Cartas BioQuest"/>
                         <Label fx:id="collectionCountBadge" styleClass="unlock-badge" text="0 / 25 desbloqueadas"/>
                     </HBox>
                     <Label styleClass="modal-subtitle"
-                           text="Acierta cada animal durante el juego para desbloquear su carta coleccionable y consultar su ficha científica."/>
+                           text="Acierta cada animal durante el juego para desbloquear su carta BioQuest y consultar su ficha científica."/>
                 </VBox>
 
                 <VBox alignment="CENTER_RIGHT" spacing="5">
@@ -122,13 +122,13 @@
         </VBox>
     </StackPane>
 
-    <!-- Modal: Detalle de Carta Coleccionable Desbloqueada -->
+    <!-- Modal: Detalle de Carta BioQuest Desbloqueada -->
     <StackPane fx:id="cardDetailOverlay" styleClass="modal-overlay" visible="false" managed="false">
-        <VBox fx:id="cardDetailCard" styleClass="modal-card" maxWidth="820" maxHeight="660" spacing="14">
+        <VBox fx:id="cardDetailCard" styleClass="modal-card" maxWidth="960" maxHeight="680" spacing="14">
             <HBox alignment="CENTER_LEFT" spacing="10">
                 <Label fx:id="detailNumberLabel"
                        style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #ffe28a; -fx-font-size: 13px; -fx-font-weight: bold; -fx-padding: 4 10; -fx-background-radius: 8;"
-                       text="CARTA #01"/>
+                       text="CARTA BIOQUEST #01"/>
                 <Label fx:id="detailRarityLabel"
                        style="-fx-text-fill: white; -fx-font-size: 12px; -fx-font-weight: bold; -fx-padding: 4 11; -fx-background-radius: 8;"
                        text="◆ ÉPICA"/>
@@ -139,30 +139,37 @@
                 <Button styleClass="pixel-btn-secondary" text="✕ Volver al álbum" onAction="#onCloseCardDetail"/>
             </HBox>
 
-            <HBox spacing="18" alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
-                <!-- Columna izquierda: Arte animado + badges -->
-                <VBox alignment="TOP_CENTER" spacing="10" prefWidth="255" minWidth="245">
-                    <StackPane fx:id="detailSpriteStage" styleClass="card-art-frame" prefWidth="245" prefHeight="190"/>
-                    <Label fx:id="detailNameLabel" wrapText="true" textAlignment="CENTER"
-                           style="-fx-text-fill: #fff8e3; -fx-font-size: 21px; -fx-font-weight: bold;"
-                           text="Delfín rosado"/>
-                    <Label fx:id="detailScientificLabel" wrapText="true" textAlignment="CENTER"
-                           style="-fx-text-fill: #9be7bc; -fx-font-size: 14px; -fx-font-style: italic;"
-                           text="Inia geoffrensis"/>
-                    <VBox spacing="6" alignment="CENTER" maxWidth="Infinity">
-                        <Label fx:id="detailHabitatBadge" maxWidth="Infinity" alignment="CENTER"
-                               style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #f6eed8; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 10; -fx-background-radius: 8;"
-                               text="🗺️ Región Amazónica"/>
-                        <Label fx:id="detailUicnBadge" maxWidth="Infinity" alignment="CENTER"
-                               style="-fx-text-fill: white; -fx-font-size: 12.5px; -fx-font-weight: bold; -fx-padding: 6 10; -fx-background-radius: 8;"
-                               text="EN · En peligro"/>
-                    </VBox>
+            <HBox spacing="22" alignment="TOP_LEFT" VBox.vgrow="ALWAYS">
+                <!-- Columna izquierda: Carta BioQuest en tamaño grande con Foto Real Full HD -->
+                <VBox alignment="TOP_CENTER" spacing="10" minWidth="336">
+                    <StackPane fx:id="detailBioQuestCardSlot"/>
                 </VBox>
 
-                <!-- Columna derecha: Ficha científica ampliada y fuentes -->
-                <ScrollPane fitToWidth="true" styleClass="bio-scroll" HBox.hgrow="ALWAYS" prefHeight="460">
+                <!-- Columna derecha: Ficha científica ampliada, sprite pixel-art animado y fuentes -->
+                <ScrollPane fitToWidth="true" styleClass="bio-scroll" HBox.hgrow="ALWAYS" prefHeight="520">
                     <VBox spacing="10" fillWidth="true">
                         <padding><Insets right="6" bottom="6"/></padding>
+
+                        <HBox styleClass="card-section-box" alignment="CENTER_LEFT" spacing="14">
+                            <StackPane fx:id="detailSpriteStage" styleClass="card-art-frame"
+                                       minWidth="96" prefWidth="96" minHeight="72" prefHeight="72"/>
+                            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                <Label fx:id="detailNameLabel" wrapText="true"
+                                       style="-fx-text-fill: #fff8e3; -fx-font-size: 20px; -fx-font-weight: bold;"
+                                       text="Delfín rosado"/>
+                                <Label fx:id="detailScientificLabel" wrapText="true"
+                                       style="-fx-text-fill: #9be7bc; -fx-font-size: 13.5px; -fx-font-style: italic;"
+                                       text="Inia geoffrensis"/>
+                                <HBox spacing="8" alignment="CENTER_LEFT">
+                                    <Label fx:id="detailHabitatBadge"
+                                           style="-fx-background-color: rgba(255,255,255,0.12); -fx-text-fill: #f6eed8; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 7;"
+                                           text="🗺️ Región Amazónica"/>
+                                    <Label fx:id="detailUicnBadge"
+                                           style="-fx-text-fill: white; -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-padding: 3 9; -fx-background-radius: 7;"
+                                           text="EN · En peligro"/>
+                                </HBox>
+                            </VBox>
+                        </HBox>
 
                         <VBox styleClass="card-section-box" spacing="4">
                             <Label styleClass="card-section-label" text="🌿 DESCRIPCIÓN ECOLÓGICA"/>

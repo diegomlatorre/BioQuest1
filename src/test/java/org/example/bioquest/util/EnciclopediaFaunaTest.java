@@ -27,6 +27,9 @@ class EnciclopediaFaunaTest {
             assertFalse(ficha.dietaYBiologia().isBlank(), "Falta biología/dieta: " + animal.getNombre());
             assertFalse(ficha.amenazas().isBlank(), "Faltan amenazas: " + animal.getNombre());
             assertFalse(ficha.fuente().isBlank(), "Faltan fuentes verificables: " + animal.getNombre());
+            assertNotNull(SpriteAnimator.class.getResource(
+                    "/org/example/bioquest/imagenes/animaleshd/" + SpriteAnimator.extractKey(animal) + ".jpg"),
+                    "Falta fotografía HD para: " + animal.getNombre());
             numeros.add(ficha.numeroCarta());
         }
 

@@ -47,6 +47,7 @@ BioQuest/
 │       │   └── GameController.java
 │       └── util/
 │           ├── AudioManager.java
+│           ├── BioQuestCardFactory.java
 │           ├── ColombiaMapData.java
 │           ├── EnciclopediaFauna.java
 │           ├── ProgresoColeccion.java
